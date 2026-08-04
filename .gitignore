@@ -1,0 +1,67 @@
+# Python bytecode and build outputs
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+wheels/
+*.egg-info/
+
+# Virtual environments and local tooling
+.venv/
+venv/
+env/
+.python-version
+.vscode/
+.idea/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Large datasets, models, caches, and experiment outputs
+data/*
+!data/README.md
+models/
+cache/
+logs/
+results/
+result/
+result_final/
+full_logs/
+full_logs_classified/
+run_logs/
+
+# Generated reports and temporary artifacts
+reports/
+tmp/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.log
+tmp_*.ps1
+
+# Generated paper build outputs
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.pdf
+paper/*.synctex.gz
+paper/rendered/
+paper/figures/compile_tikz.aux
+paper/figures/compile_tikz.pdf
+
+# OS files
+.DS_Store
+Thumbs.db

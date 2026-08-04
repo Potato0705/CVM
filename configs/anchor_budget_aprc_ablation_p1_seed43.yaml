@@ -1,0 +1,154 @@
+model:
+  name: models/Meta-Llama-3.1-8B-Instruct
+data:
+  asap_path: data/raw/training_set_rel3.tsv
+  essay_set: 1
+  score_min: 2
+  score_max: 12
+induction:
+  enabled: false
+  official_criteria: 'Evaluate the essay holistically based on content, organization, and language use. Reward clear position, relevant development, coherent organization, sentence control, and effective language. Penalize thin development, weak organization, severe language problems, and off-topic responses.
+
+    '
+anchor_budget:
+  methods:
+  - oag_risk_controlled_k_anchor
+  k_values:
+  - 9
+  anchor_selection_seed: 43
+  full_static_per_score: 3
+  stability_retrieval:
+    n_bootstrap: 8
+    sample_ratio: 0.75
+    per_slot_top_n: 8
+    rank_variance_weight: 0.1
+    redundancy_weight: 0.15
+  ordinal_anchor_graph:
+    diagnostic_parent: no_anchor
+    protocol_mode: plain
+    max_instruction_boundary_rules: 4
+    prompt_metadata_enabled: false
+    local_selection_policy: weighted_local
+    anchor_order_policy: deterministic_score_covered
+    max_fallback_abs_gap: 1
+    boundary_bootstrap: 5
+    candidate_pool_per_node: 8
+    retrieval_weight: 0.55
+    stability_weight: 0.2
+    boundary_weight: 0.15
+    diversity_weight: 0.08
+    token_weight: 0.02
+  oag_risk_controlled:
+    val_diag_ratio: 0.5
+    include_no_anchor_candidate: true
+    include_oag_anchor_only_candidates: true
+    include_boundary_instruction_candidates: false
+    oag_anchor_only_protocol_mode: plain
+    oag_compiled_protocol_mode: boundary_compact
+    max_instruction_boundary_rules: 4
+    static_anchor_selection_seeds:
+    - 43
+    - 42
+    max_static_seed_candidates: 2
+    include_scale_ladder_candidate: true
+    scale_ladder_candidate_budgets:
+    - 9
+    include_density_scale_ladder_candidate: true
+    density_scale_ladder_candidate_budgets:
+    - 9
+    include_compact_density_scale_ladder_candidate: true
+    compact_density_scale_ladder_candidate_budgets:
+    - 9
+    compact_density_scale_ladder_max_words: 320
+    dynamic_parent_enabled: true
+    conservative_parent_selection_enabled: true
+    parent_objective_indifference_margin: 0.015
+    dynamic_parent_max_diag_sel_qwk_gap: 0.3
+    include_retrieval_candidates: true
+    retrieval_candidate_budgets:
+    - 9
+    include_scale_grounded_protocol_candidates: true
+    scale_grounded_candidate_budgets:
+    - 9
+    scale_grounded_static_anchor_selection_seeds:
+    - 42
+    max_scale_grounded_static_candidates: 1
+    scale_grounded_include_density_ladder: true
+    scale_grounded_include_compact_density_ladder: true
+    scale_grounded_include_retrieval: true
+    include_retrieval_grounded_oag_candidates: true
+    retrieval_grounded_oag_candidate_budgets:
+    - 9
+    retrieval_grounded_oag_candidate_pool_per_node: 5
+    include_uniform_boundary_ablation_candidates: true
+    uniform_boundary_candidate_budgets:
+    - 9
+    include_random_boundary_ablation_candidates: true
+    random_boundary_candidate_budgets:
+    - 9
+    random_boundary_candidate_seeds:
+    - 43
+    boundary_ablation_local_selection_policy: retrieval_grounded
+    oag_candidate_budgets:
+    - 9
+    oag_local_selection_policies:
+    - weighted_local
+    anchor_order_policy: deterministic_score_covered
+    max_fallback_abs_gap: 1
+    selection_bootstrap: 5
+    diag_consistency_enabled: true
+    max_diag_sel_qwk_gap: 0.3
+    fallback_candidate_id: static_seed42_k9
+    qwk_floor_relative_to_parent: -0.02
+    mae_ceiling_relative_to_parent: 0.25
+    expanded_candidate_min_qwk_gain: 0.08
+    expanded_candidate_min_qwk_lower_gain: 0.1
+    expanded_candidate_relaxed_min_qwk_lower_gain: 0.05
+    expanded_candidate_min_diag_qwk_gain: 0.05
+    expanded_candidate_min_boundary_gain: 0.02
+    selection_objective:
+      qwk_weight: 0.7
+      qwk_lower_weight: 0.3
+      diag_qwk_weight: 0.35
+      mae_weight: 0.55
+      diag_sel_gap_weight: 0.6
+      diag_sel_mae_gap_weight: 0.15
+      range_weight: 0.04
+      high_recall_weight: 0.04
+      sci_weight: 0.04
+      tv_weight: 0.04
+      token_weight: 0.02
+      anchor_count_weight: 0.01
+      bootstrap_std_weight: 0.2
+bapr:
+  val_diag_ratio: 0.5
+llm:
+  local_backend_enabled: true
+  temperature_scoring: 0.0
+  max_new_tokens_scoring: 192
+  max_new_tokens_reflection: 512
+  max_new_tokens_induction: 512
+  protocol_cache_enabled: true
+output:
+  root: logs/anchor_budget_oag
+  verbose: false
+debug:
+  enabled: true
+  stratified: true
+  seed: 43
+  n_train: 240
+  n_val: 96
+  n_test: 64
+pace:
+  enabled: false
+  model_path: models/Meta-Llama-3.1-8B-Instruct
+  load_in_4bit: false
+  dtype: bfloat16
+  final_pace_calibrated: false
+evolution:
+  max_score_contract_enabled: true
+  max_score_contract_text: 'The maximum score is attainable. Do not reserve the maximum score only for flawless essays. If the essay is comparable to or stronger than the high-score anchor in content, organization, and language use, assign a score near the top of the range, including the maximum score when appropriate.
+
+    '
+rag:
+  enabled: false

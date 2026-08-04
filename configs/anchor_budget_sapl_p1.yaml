@@ -1,0 +1,121 @@
+# SAPL P1 gate: validation-stable protocol learning over structured instruction
+# modes and same-budget anchor banks. Final test remains raw LLM scoring.
+model:
+  name: models/Meta-Llama-3.1-8B-Instruct
+
+data:
+  asap_path: data/raw/training_set_rel3.tsv
+  essay_set: 1
+  score_min: 2
+  score_max: 12
+
+induction:
+  enabled: false
+  official_criteria: >
+    Evaluate the essay holistically based on content, organization, and language
+    use. Reward clear position, relevant development, coherent organization,
+    sentence control, and effective language. Penalize thin development,
+    weak organization, severe language problems, and off-topic responses.
+
+instruction_protocol:
+  task_type: persuasive
+  rubric_structure: holistic
+  task_brief: >
+    Score a persuasive/expository school essay as one holistic writing-quality
+    judgment.
+  score_scale_map: |
+    2-4: weak or very limited writing; may be thin, poorly organized, or hard to follow.
+    5-7: partially successful writing with some relevant development but uneven control.
+    8-10: competent to strong writing with clear development, organization, and language control.
+    11-12: top-quality writing with strong development, coherent organization, and effective language; perfection is not required.
+  boundary_rules: |
+    Prefer the higher band when the essay has specific development, coherent structure, and controlled language across most of the response.
+    Prefer the lower band when support is generic, organization is weak, or language problems interfere with communication.
+  output_contract: >
+    Return valid JSON with keys "reasoning", "comparison", and "final_score".
+
+anchor_budget:
+  methods:
+    - static_k_anchor
+    - retrieval_k_anchor
+    - scale_ladder_k_anchor
+    - sapl_k_anchor
+    - full_static_anchor
+  k_values: [21]
+  full_static_per_score: 3
+  representation:
+    mode: local_hidden
+    max_candidates_per_score: 8
+    max_val_representations: 32
+    token_cost_penalty: 0.02
+
+sapl:
+  val_diag_ratio: 0.5
+  selection_bootstrap: 5
+  protocol_candidates:
+    - candidate_id: sapl_config_scale_ladder_k21
+      instruction_mode: config
+      anchor_method: scale_ladder_k_anchor
+      k: 21
+    - candidate_id: sapl_config_retrieval_k21
+      instruction_mode: config
+      anchor_method: retrieval_k_anchor
+      k: 21
+    - candidate_id: sapl_base_scale_ladder_k21
+      instruction_mode: base
+      anchor_method: scale_ladder_k_anchor
+      k: 21
+    - candidate_id: sapl_scale_map_scale_ladder_k21
+      instruction_mode: scale_map
+      anchor_method: scale_ladder_k_anchor
+      k: 21
+    - candidate_id: sapl_base_retrieval_k21
+      instruction_mode: base
+      anchor_method: retrieval_k_anchor
+      k: 21
+    - candidate_id: sapl_scale_map_retrieval_k21
+      instruction_mode: scale_map
+      anchor_method: retrieval_k_anchor
+      k: 21
+  selection_objective:
+    qwk_weight: 1.0
+    mae_weight: 0.60
+    range_weight: 0.04
+    high_recall_weight: 0.03
+    sci_weight: 0.04
+    tv_weight: 0.03
+    token_weight: 0.02
+    bootstrap_std_weight: 0.15
+
+llm:
+  local_backend_enabled: true
+  temperature_scoring: 0.0
+  max_new_tokens_scoring: 192
+  protocol_cache_enabled: true
+
+output:
+  root: logs/anchor_budget_sapl
+  verbose: false
+
+debug:
+  enabled: true
+  stratified: true
+  seed: 42
+  n_train: 240
+  n_val: 96
+  n_test: 64
+
+pace:
+  enabled: false
+  model_path: models/Meta-Llama-3.1-8B-Instruct
+  load_in_4bit: false
+  dtype: bfloat16
+  final_pace_calibrated: false
+
+evolution:
+  max_score_contract_enabled: true
+  max_score_contract_text: |
+    The maximum score is attainable. Do not reserve the maximum score only for flawless essays. If the essay is comparable to or stronger than the high-score anchor in content, organization, and language use, assign a score near the top of the range, including the maximum score when appropriate.
+
+rag:
+  enabled: false

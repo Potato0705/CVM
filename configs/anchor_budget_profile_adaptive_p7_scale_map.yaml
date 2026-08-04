@@ -1,0 +1,87 @@
+# Concise scale-map protocol for P7.
+model:
+  name: models/Meta-Llama-3.1-8B-Instruct
+
+data:
+  asap_path: data/raw/training_set_rel3.tsv
+  essay_set: 7
+  score_min: 2
+  score_max: 24
+
+induction:
+  enabled: false
+  official_criteria: |
+    Task: Score a narrative essay about patience. The essay should tell a story
+    about being patient, someone else being patient, or patience in the writer's
+    own way.
+
+    Use the 2-24 resolved-score scale as an ordinal quality scale. High scores
+    require a focused patience story with well-developed ideas, clear sequence,
+    effective language, and controlled conventions. Middle scores show some
+    focused story and development but weaker detail, organization, style, or
+    conventions. Low scores are off-task, undeveloped, disorganized, very brief,
+    or difficult to understand.
+
+    Scale-map anchors:
+    - 2-6: mostly off-task, undeveloped, or very hard to follow.
+    - 7-11: limited focus/development; weak organization or language.
+    - 12-16: understandable patience story with some development, but mixed
+      detail, organization, or control.
+    - 17-21: clearly focused and developed story with mostly effective
+      organization, style, and conventions.
+    - 22-24: especially strong, detailed, coherent, fluent story; do not require
+      perfection, but reserve this range for clearly top-quality responses.
+
+anchor_budget:
+  methods:
+    - profile_adaptive_k_anchor
+    - stratified_rep_guided_k_anchor
+    - full_static_anchor
+  k_values: [9]
+  full_static_per_score: 3
+  profile_adaptive:
+    narrow_span_max: 6
+    medium_span_max: 12
+    wide_span_max: 30
+    narrow_strategy: scale_ladder_k_anchor
+    medium_strategy: scale_ladder_k_anchor
+    wide_strategy: stratified_rep_guided_k_anchor
+    ultrawide_strategy: no_anchor
+  representation:
+    mode: local_hidden
+    max_candidates_per_score: 8
+    max_val_representations: 32
+    token_cost_penalty: 0.02
+
+llm:
+  local_backend_enabled: true
+  temperature_scoring: 0.0
+  max_new_tokens_scoring: 192
+  protocol_cache_enabled: true
+
+output:
+  root: logs/anchor_budget_profile_adaptive_scale_map
+  verbose: false
+
+debug:
+  enabled: true
+  stratified: true
+  seed: 42
+  n_train: 240
+  n_val: 96
+  n_test: 64
+
+pace:
+  enabled: false
+  model_path: models/Meta-Llama-3.1-8B-Instruct
+  load_in_4bit: false
+  dtype: bfloat16
+  final_pace_calibrated: false
+
+evolution:
+  max_score_contract_enabled: true
+  max_score_contract_text: |
+    The maximum score is attainable. Do not reserve the maximum score only for flawless essays. If the essay is comparable to or stronger than the high-score anchor in content, organization, and language use, assign a score near the top of the range, including the maximum score when appropriate.
+
+rag:
+  enabled: false
