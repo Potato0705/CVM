@@ -1,66 +1,50 @@
 # Accuracy Is Not Validity
 
-Code for **Accuracy Is Not Validity: Construct Validity Auditing for LLM Essay Graders** (AAAI-27), by Yaoshuo Wu, Haiqin Yang, and Zhong Ming.
+Code and numeric artifacts for **Accuracy Is Not Validity: Construct Validity Auditing for LLM Essay Graders** (AAAI 2027), by Yaoshuo Wu, Haiqin Yang, and Zhong Ming.
 
-The audit compares two behaviors on paired essays. It measures score increases after gaming edits and score decreases after content degradation. The Construct Validity Margin (CVM) subtracts the former from the latter in human-rater-noise units. Clean-essay agreement (QWK), the two components, and the margin answer different questions and should be read together.
+The audit measures score increases after gaming edits and score decreases after content degradation. The Construct Validity Margin (CVM) compares these responses in human-rater-noise units. Quadratic-weighted kappa (QWK) measures agreement on the original essays.
 
-## Datasets
+## Reproduce the main results
 
-| Corpus | Official source | Local input path |
+Open a checkout or a downloaded copy of this repository. Run this command from the repository root with Python 3.9 or later.
+
+~~~bash
+python -m scripts.reproduce_paper
+~~~
+
+The command uses the included numeric artifacts. You can run it offline with the Python standard library. It checks the artifact hashes and prints the results below. An audit cell is one grader and prompt. High QWK means 0.5 or higher.
+
+| Analysis | Result |
+| --- | --- |
+| ASAP audit | 18 of 27 high-QWK cells have nonpositive CVM |
+| PERSUADE 2.0 audit | 16 of 23 high-QWK cells have nonpositive CVM |
+| Composition | +4.90 percentage points of the score range over the single-operator baseline, across 31 cells |
+| Qwen2.5-7B fine-tuning | Mean worst-operator CVM of 0.186 for accuracy-only training and 0.508 for contrastive training, in score-range units |
+| Human evaluation | Contrastive-grader QWK against the human mean is 0.64 on both rated prompts |
+
+Add **--json** for the per-prompt and per-grader tables. The [artifact guide](reproduction/README.md) identifies which paper results each file supports and gives the command for confidence intervals and statistical tests.
+
+## Run a new experiment
+
+| Task | What you need | Guide |
 | --- | --- | --- |
-| ASAP | [The Hewlett Foundation's Kaggle dataset](https://www.kaggle.com/competitions/asap-aes/data). Sign in, accept the competition rules, and download the labeled training TSV. | `data/raw/training_set_rel3.tsv` |
-| PERSUADE 2.0 | [The dataset authors' repository](https://github.com/scrosseye/persuade_corpus_2.0). Follow the **Training set** download link. | `data/raw/persuade_2.0/persuade_2.0_human_scores_demo_id_github.csv` |
+| Prepare essay data | The original ASAP or PERSUADE 2.0 download | [Dataset links and local paths](data/README.md) |
+| Audit a prompted grader | Essay data, Python 3.12, and an OpenRouter model and key for the example | [Run a small audit on either corpus](docs/rerun.md#run-a-prompted-audit) |
+| Run a composition check | An ASAP audit output and the same anchor configuration | [Run a composition check](docs/rerun.md#run-a-composition-check) |
+| Train a scalar grader | ASAP, the base model, and a CUDA GPU with bfloat16 support | [Fine-tune a scalar grader](docs/rerun.md#fine-tune-a-scalar-grader) |
 
-See [data preparation](data/README.md) for the exact filenames and commands. The PERSUADE audit uses the independent writing prompts. The ELLIPSE-derived noise constant is supplied by the probe, so the example requires only these two essay corpora.
-
-## Run an audit
-
-Use Python 3.12 or later and [uv](https://docs.astral.sh/uv/). Run the commands from the repository root.
-
-~~~bash
-uv sync --locked
-uv run --locked python -m scripts.prepare_cvm_inputs --asap-prompt 7
-uv run --locked python -m scripts.prepare_persuade2
-uv run --locked python -m scripts.prepare_cvm_inputs --persuade-dir data/processed/persuade_2.0
-~~~
-
-These commands build local example inputs from the official downloads. They use deterministic fold-0 selections for a new run. The historical paper values depend on the original anchors, scoring configuration, and model responses.
-
-The following commands score a three-essay example for each corpus using a user-supplied OpenRouter model ID. Set `OPENROUTER_API_KEY` in your environment and replace `YOUR_MODEL_ID` with an available model. These commands send the selected input texts to the configured provider and incur provider charges.
-
-~~~bash
-uv run --locked python -m scripts.analysis.ccv_gaming_probe \
-  --prompt 7 --candidate data/cvm_inputs/asap/p7/anchors.jsonl \
-  --anchors-from-candidate --grader-backend openrouter --grader-model YOUR_MODEL_ID \
-  --grader-label example --max-test 3 --edit-set both --out logs/ccfa_sweep/p7/ccv_p7_example.json
-
-uv run --locked python -m scripts.analysis.ccv_persuade_probe \
-  --persuade-json data/cvm_inputs/persuade/prompt_banks.json --prompt-name "Distance learning" \
-  --candidate data/cvm_inputs/persuade/anchors.jsonl --grader-model YOUR_MODEL_ID \
-  --grader-label example --max-test 3 --edit-set both \
-  --out logs/persuade_sweep/ccv_persuade_distancelearning_example.json
-~~~
-
-The paper matrices use the grader labels and log naming described in the aggregation scripts. For a custom grader, read the paired shifts and QWK from its output JSON or use the metric functions directly.
+New model runs use your selected examples and current model endpoints. The numeric artifacts are the reference for the reported historical results.
 
 ## Code map
 
-| Paper component | Entry points |
+| Component | Entry point |
 | --- | --- |
-| ASAP and PERSUADE audits | [ccv_gaming_probe.py](scripts/analysis/ccv_gaming_probe.py), [ccv_persuade_probe.py](scripts/analysis/ccv_persuade_probe.py) |
-| Metric and paper matrices | [ccv_score.py](scripts/analysis/ccv_score.py), [compute_cvm_ccfa.py](scripts/analysis/compute_cvm_ccfa.py), [compute_cvm_persuade.py](scripts/analysis/compute_cvm_persuade.py) |
-| Composition | [run_h2_cell.py](scripts/analysis/run_h2_cell.py), [h2_auditor.py](scripts/analysis/h2_auditor.py) |
-| Scalar grader fine-tuning | [cvm_finetune_full.py](scripts/analysis/cvm_finetune_full.py), [aggregate_c5_grid.py](scripts/analysis/aggregate_c5_grid.py) |
-| Checks | [tests/](tests/) |
+| Data setup | [ASAP and PERSUADE example inputs](scripts/prepare_cvm_inputs.py), [PERSUADE conversion and splits](scripts/prepare_persuade2.py) |
+| Audit and CVM | [ASAP probe](scripts/analysis/ccv_gaming_probe.py), [PERSUADE probe](scripts/analysis/ccv_persuade_probe.py), [CVM calculation](scripts/analysis/ccv_score.py) |
+| Composition | [Cell runner](scripts/analysis/run_h2_cell.py), [auditor](scripts/analysis/h2_auditor.py) |
+| Fine-tuning | [Scalar grading model and objectives](scripts/analysis/cvm_finetune_full.py) |
+| Offline results | [Reproduction command](scripts/reproduce_paper.py), [artifact manifest](reproduction/manifest.json) |
 
-The audit imports shared scoring and split helpers from `wise_aes.py`, `pace/`, `baselines/`, and `scripts/run_anchor_budget_experiment.py`. Their original paths and implementations are preserved. The composition runner needs a previously scored ASAP probe and the corresponding candidate configuration. The training runner needs a compatible GPU environment, a base model, and PEFT. For its CLI options, run `uv run --locked --with peft python scripts/analysis/cvm_finetune_full.py --help`.
+## Citation and license
 
-The main audit and training code do not require redistributing essay text. Generated inputs and scores stay under `data/` and `logs/`. Archived model scores, historical run inputs, and human-annotation files are separate from this source repository.
-
-## Checks
-
-~~~bash
-uv run --locked --with pytest python -m pytest tests -q --ignore=tests/test_construct_verifier.py
-~~~
-
-The separate construct-verifier integration tests require the Hugging Face model named in [construct_verifier.py](scripts/analysis/construct_verifier.py).
+Use the paper citation in [CITATION.cff](CITATION.cff). The code is available under the [MIT License](LICENSE). Obtain the original corpora and base model weights from their providers under their respective terms. [Dataset guide](data/README.md) · [Model setup](docs/rerun.md#fine-tune-a-scalar-grader)

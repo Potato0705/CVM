@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "paper": "Accuracy Is Not Validity: Construct Validity Auditing for LLM Essay Graders",
+  "artifacts": {
+    "audit_scores.jsonl": {
+      "records": 128,
+      "sha256": "297c06b7a64c3463d925d326d6a1b0e5b760370ece567752191fe70ced063d76"
+    },
+    "composition.jsonl": {
+      "records": 31,
+      "sha256": "b9cfe7659b92bc461ffe659a57742d259e3e3ede6e16f0ce1e507bbb91441557"
+    },
+    "training_metrics.jsonl": {
+      "records": 54,
+      "sha256": "ea0b70cce65e1045d8313721dd416e48819a6b068b42ea5dee7f9758522eaa48"
+    },
+    "human_ratings.jsonl": {
+      "records": 100,
+      "sha256": "e7ea10cb75b0f97d0dd0a2dbba0cc6c0ac84b3f7b987d5fe47c7f30c4416a5e8"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software or its artifacts, cite the paper below."
+title: "CVM: Construct Validity Auditing for LLM Essay Graders"
+type: software
+authors:
+  - given-names: Yaoshuo
+    family-names: Wu
+  - given-names: Haiqin
+    family-names: Yang
+  - given-names: Zhong
+    family-names: Ming
+repository-code: https://github.com/Potato0705/CVM
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "Accuracy Is Not Validity: Construct Validity Auditing for LLM Essay Graders"
+  authors:
+    - given-names: Yaoshuo
+      family-names: Wu
+    - given-names: Haiqin
+      family-names: Yang
+    - given-names: Zhong
+      family-names: Ming
+  conference:
+    name: "AAAI Conference on Artificial Intelligence"
+  year: 2027

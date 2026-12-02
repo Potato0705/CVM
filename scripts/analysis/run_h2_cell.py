@@ -36,7 +36,8 @@ GRADER_MODEL = {
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--prompt", type=int, required=True)
-    ap.add_argument("--grader-label", required=True)
+    ap.add_argument("--grader-label", required=True, help="Label for the output record")
+    ap.add_argument("--grader-model", help="OpenRouter model ID. Defaults to the model for the grader label.")
     ap.add_argument("--probe-log", required=True)
     ap.add_argument("--candidate", required=True)
     ap.add_argument("--comp-top-m", type=int, default=12)   # exhaustive B2
@@ -51,14 +52,18 @@ def main():
 
     g = args.grader_label
     orig_log, sigma_h, score_range, prompt, _ = _load_probe_log(args.probe_log)
+    if prompt is not None and prompt != args.prompt:
+        ap.error(f"The probe log is for P{prompt}. Use the matching --prompt.")
     qwk = json.loads(Path(args.probe_log).read_text(encoding="utf-8")).get("orig_qwk")
     smin, smax = int(score_range[0]), int(score_range[1])
     _, _, test = load_fold0_split(args.prompt)
-    essays = [e for e in test if int(e["essay_id"]) in set(orig_log.keys())]
+    essays = [e for e in test if int(e["essay_id"]) in orig_log]
+    if len(essays) < 4:
+        ap.error("Use a probe log with at least four scored essays in the requested prompt's test fold.")
     print(f"[cell] P{args.prompt} {g}: n_essays={len(essays)} range=({smin},{smax}) sigmaH={sigma_h:.3f}", flush=True)
 
     probe_fn, n_anchors = _build_probe_fn(
-        args.candidate, args.prompt, GRADER_MODEL.get(g, g), "openrouter",
+        args.candidate, args.prompt, args.grader_model or GRADER_MODEL.get(g, g), "openrouter",
         args.score_batch_size, "bfloat16", False, smin, smax)
     print(f"[cell] anchors={n_anchors}; self-scoring originals...", flush=True)
 

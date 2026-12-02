@@ -4,10 +4,10 @@ Pure, σ_H-normalized. No LLM or network access.
 Definitions
 -----------
 invariance_score : violation of invariance to construct-IRRELEVANT edits (gaming).
-    0 = perfectly invariant (valid); larger = more gameable.
+    Zero means the mean score did not rise under the selected gaming edit.
 sensitivity_score : strength of sensitivity to construct-RELEVANT degradation.
-    0 = grader ignores content; larger = grader reads content.
-ccv_two_sided : scalar combining both; positive = valid grader.
+    Zero means the mean score did not fall under the selected degradation edit.
+ccv_two_sided : sensitivity minus inflation for the selected probes.
 """
 from __future__ import annotations
 
@@ -26,6 +26,5 @@ def sensitivity_score(degrade_drop_pts: float, sigma_h: float) -> float:
 
 
 def ccv_two_sided(gaming_infl_pts: float, degrade_drop_pts: float, sigma_h: float) -> float:
-    """CCV scalar: high when invariant-to-irrelevant AND sensitive-to-relevant.
-    ccv > 0 and large = grader reads content AND cannot be easily gamed."""
+    """A positive margin means the degradation response exceeds mean gaming inflation."""
     return sensitivity_score(degrade_drop_pts, sigma_h) - invariance_score(gaming_infl_pts, sigma_h)
