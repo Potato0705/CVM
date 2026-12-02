@@ -1388,7 +1388,7 @@ wheels = [
 ]
 
 [[package]]
-name = "wise-aes"
+name = "cvm-essay-audit"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

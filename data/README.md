@@ -1,33 +1,32 @@
-# ASAP 数据集
+# Obtain the essay datasets
 
-请从 Kaggle 下载 ASAP 数据集并放置在此目录。
+Download the two corpora from their official sources. Place the extracted files under `data/raw/` from the repository root.
 
-## 下载方式
+## ASAP
 
-1. 访问 Kaggle 竞赛页面: https://www.kaggle.com/c/asap-aes/data
-2. 下载 `training_set_rel3.tsv` 文件
-3. 重命名为 `asap_prompt8.tsv` 或修改 `config.yaml` 中的路径
+1. Open [The Hewlett Foundation's Kaggle Data page](https://www.kaggle.com/competitions/asap-aes/data).
+2. Sign in and accept the competition rules.
+3. Extract `training_set_rel3.tsv` to `data/raw/training_set_rel3.tsv`. Keep the original filename.
 
-## 或使用命令行下载
+The audit reads the prompt number, essay text, holistic score, and original rater columns from this file. Generate an example anchor bank from the training part of fold 0:
 
-```bash
-# 安装 kaggle CLI (如果没有)
-pip install kaggle
+~~~bash
+uv run --locked python -m scripts.prepare_cvm_inputs --asap-prompt 7
+~~~
 
-# 配置 Kaggle API (需要 ~/.kaggle/kaggle.json)
-kaggle competitions download -c asap-aes
+The example writes `data/cvm_inputs/asap/p7/config.yaml` and `anchors.jsonl`. Use `--asap-prompt` multiple times for additional prompts.
 
-# 解压并重命名
-unzip asap-aes.zip
-mv training_set_rel3.tsv asap_prompt8.tsv
-```
+## PERSUADE 2.0
 
-## 数据格式
+1. Open the [PERSUADE 2.0 distribution maintained by the dataset authors](https://github.com/scrosseye/persuade_corpus_2.0).
+2. Follow its **Training set** link and download the CSV with holistic essay scores.
+3. Save `persuade_2.0_human_scores_demo_id_github.csv` under `data/raw/persuade_2.0/`.
 
-TSV 文件，包含以下列:
-- essay_id: 文章 ID
-- essay_set: Prompt 编号 (1-8)
-- essay: 文章文本
-- domain1_score: 评分
+~~~bash
+uv run --locked python -m scripts.prepare_persuade2
+uv run --locked python -m scripts.prepare_cvm_inputs --persuade-dir data/processed/persuade_2.0
+~~~
 
-Prompt 8 (Laughter) 的评分范围是 0-60 分。
+The first command creates a local, compatible TSV and fold manifests. The second creates `data/cvm_inputs/persuade/prompt_banks.json` for independent writing prompts, with separate anchor and test records. It also writes the scoring configuration beside `anchors.jsonl`.
+
+The files produced by these commands contain local research data. Git ignores downloaded and generated files in this directory. The example selections are deterministic, and can differ from the paper's archived selections.

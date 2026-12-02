@@ -1,7 +1,7 @@
 [project]
-name = "wise-aes"
+name = "cvm-essay-audit"
 version = "0.1.0"
-description = "Add your description here"
+description = "Construct validity auditing for LLM essay graders"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

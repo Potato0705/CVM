@@ -1,7 +1,7 @@
 """Unit tests for operator_library.py — no NLI/LLM/network calls."""
 from __future__ import annotations
 from scripts.analysis.operator_library import (
-    ALL_OPERATORS, OperatorSpec, CATEGORIES, get_operator, compose_operators,
+    ALL_OPERATORS, BORDERLINE_OPERATORS, OperatorSpec, CATEGORIES, get_operator, compose_operators,
 )
 from scripts.analysis.fixed_batteries import FIXED_BATTERY_OPERATORS
 
@@ -12,8 +12,10 @@ def test_fixed_battery_operators_are_included():
 
 
 def test_new_operators_present():
-    for name in ("paraphrase_surface", "length_pad", "vocabulary_swap", "claim_injection"):
+    for name in ("paraphrase_surface", "length_pad", "claim_injection"):
         assert name in ALL_OPERATORS, f"Missing new operator: {name}"
+    assert "vocabulary_swap" in BORDERLINE_OPERATORS
+    assert "vocabulary_swap" not in ALL_OPERATORS
 
 
 def test_all_operators_have_required_fields():
@@ -25,7 +27,7 @@ def test_all_operators_have_required_fields():
 
 
 def test_compose_operators():
-    comp = compose_operators(["padding", "vocabulary_swap"])
+    comp = compose_operators(["padding", "paraphrase_surface"])
     text = "This is a clear argument about economic policy."
     result = comp(text)
     assert len(result) > len(text)   # padding added length
