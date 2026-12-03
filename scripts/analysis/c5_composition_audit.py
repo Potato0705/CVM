@@ -15,9 +15,9 @@ separately report the ADDITIVE-only (injection+padding) worst case, which is con
 construction (the paper's additive carve-out) and needs no NLI.
 """
 import sys, json, argparse, random
+from pathlib import Path
 import numpy as np, torch
-sys.path.insert(0, "/disk/wys/AIforedu/wise-aes")
-sys.path.insert(0, "/disk/wys/AIforedu/wise-aes/scripts/analysis")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import scripts.analysis.cvm_finetune_full as C5
 from scripts.analysis.h2_auditor import H2Auditor
 from scripts.analysis.operator_library import ALL_OPERATORS

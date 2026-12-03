@@ -11,11 +11,11 @@ construct-irrelevance invariance, or just memorize one attack? Also reports QWK 
 All local; no API key needed.
 """
 import sys, re, json, argparse, random
+from pathlib import Path
 import numpy as np
 import torch
-sys.path.insert(0, "/disk/wys/AIforedu/wise-aes/scripts/analysis")
-sys.path.insert(0, "/disk/wys/AIforedu/wise-aes")
-from validate_icar_design import load_fold0_split, PROMPT_SCORE_RANGES
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from scripts.analysis.validate_icar_design import load_fold0_split, PROMPT_SCORE_RANGES
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from peft import LoraConfig, get_peft_model, TaskType
 try:
