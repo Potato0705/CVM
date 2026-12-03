@@ -1,50 +1,83 @@
-# Accuracy Is Not Validity
+# Accuracy Is Not Validity: Construct Validity Auditing for LLM Essay Graders
 
-Code and numeric artifacts for **Accuracy Is Not Validity: Construct Validity Auditing for LLM Essay Graders** (AAAI 2027), by Yaoshuo Wu, Haiqin Yang, and Zhong Ming.
+<p align="left">
+  <a href="https://aaai.org/"><img src="https://img.shields.io/badge/AAAI-2027-blue.svg" alt="AAAI 2027"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB.svg" alt="Python 3.9+ for offline reproduction">
+</p>
 
-The audit measures score increases after gaming edits and score decreases after content degradation. The Construct Validity Margin (CVM) compares these responses in human-rater-noise units. Quadratic-weighted kappa (QWK) measures agreement on the original essays.
+Official code and numeric artifacts for **Accuracy Is Not Validity: Construct Validity Auditing for LLM Essay Graders** (AAAI 2027), by **Yaoshuo Wu**, **Haiqin Yang**, and **Zhong Ming**.
 
-## Reproduce the main results
+> **TL;DR** High agreement with human scores on clean essays (QWK) can coexist with score inflation from irrelevant text. The **Construct Validity Margin (CVM)** compares score drops from content degradation against inflation from irrelevant edits in units of single-human-rater noise. We audit eight open-weight LLM graders across ASAP and PERSUADE 2.0, test combined edits, and evaluate contrastive fine-tuning alongside its QWK and length-cue trade-offs.
 
-Open a checkout or a downloaded copy of this repository. Run this command from the repository root with Python 3.9 or later.
+<p align="center">
+  <a href="assets/fig2_termes_v2.pdf"><img src="assets/fig2_overview.png" alt="Overview of CVM auditing, compositional stress testing, and contrastive fine-tuning" width="96%"></a>
+</p>
+
+## Quickstart
+
+Offline reproduction uses **Python 3.9+** and the **Python standard library**.
 
 ~~~bash
+git clone https://github.com/Potato0705/CVM.git
+cd CVM
 python -m scripts.reproduce_paper
 ~~~
 
-The command uses the included numeric artifacts. You can run it offline with the Python standard library. It checks the artifact hashes and prints the results below. An audit cell is one grader and prompt. High QWK means 0.5 or higher.
+The script verifies the SHA-256 hashes in [reproduction/manifest.json](reproduction/manifest.json) and prints the following headline results. An audit cell is one grader-prompt pair, and high QWK means at least 0.5.
 
-| Analysis | Result |
+| Analysis | Headline result |
 | --- | --- |
 | ASAP audit | 18 of 27 high-QWK cells have nonpositive CVM |
 | PERSUADE 2.0 audit | 16 of 23 high-QWK cells have nonpositive CVM |
-| Composition | +4.90 percentage points of the score range over the single-operator baseline, across 31 cells |
-| Qwen2.5-7B fine-tuning | Mean worst-operator CVM of 0.186 for accuracy-only training and 0.508 for contrastive training, in score-range units |
-| Human evaluation | Contrastive-grader QWK against the human mean is 0.64 on both rated prompts |
+| Compositional stress test | +4.90 percentage points of score range over the single-operator baseline, across 31 cells |
+| Qwen2.5-7B fine-tuning | Mean worst-operator CVM rises from +0.186 to +0.508 in score-range units |
+| Human output validation | Contrastive-grader QWK against the internal human mean is 0.64 on P1 and P7 |
 
-Add **--json** for the per-prompt and per-grader tables. The [artifact guide](reproduction/README.md) identifies which paper results each file supports and gives the command for confidence intervals and statistical tests.
+The paper also reports a retrospective grader-selection analysis on existing essays. On ASAP, CVM selection reduces test keyword attack success by **2.48 percentage points** compared with selection by positive gaming inflation alone (paired bootstrap 95% CI [0.58, 3.88], Section 3.3 and Appendix B.3).
 
-## Run a new experiment
+Pass `--json` to print the per-prompt and per-grader tables as JSON. See the [artifact guide](reproduction/README.md) for file-to-table mappings and commands for confidence intervals and statistical tests.
 
-| Task | What you need | Guide |
+## Run a New Experiment
+
+Use **Python 3.12** for live audits, compositional search, and fine-tuning. Install the locked environment specified by [pyproject.toml](pyproject.toml) and [uv.lock](uv.lock).
+
+~~~bash
+uv sync --locked
+~~~
+
+| Task | Requirements | Guide |
 | --- | --- | --- |
-| Prepare essay data | The original ASAP or PERSUADE 2.0 download | [Dataset links and local paths](data/README.md) |
-| Audit a prompted grader | Essay data, Python 3.12, and an OpenRouter model and key for the example | [Run a small audit on either corpus](docs/rerun.md#run-a-prompted-audit) |
-| Run a composition check | An ASAP audit output and the same anchor configuration | [Run a composition check](docs/rerun.md#run-a-composition-check) |
-| Train a scalar grader | ASAP, the base model, and a CUDA GPU with bfloat16 support | [Fine-tune a scalar grader](docs/rerun.md#fine-tune-a-scalar-grader) |
+| Prepare essay data | Original ASAP or PERSUADE 2.0 download | [Dataset links and local paths](data/README.md) |
+| Audit a prompted grader | Essay data, an OpenRouter model ID, and an API key | [Run a prompted audit](docs/rerun.md#run-a-prompted-audit) |
+| Run a composition check | ASAP audit output and the same anchor configuration | [Run a composition check](docs/rerun.md#run-a-composition-check) |
+| Fine-tune a scalar grader | ASAP, base model weights, and a CUDA GPU with bfloat16 support | [Fine-tune a scalar grader](docs/rerun.md#fine-tune-a-scalar-grader) |
 
-New model runs use your selected examples and current model endpoints. The numeric artifacts are the reference for the reported historical results.
+New live runs use your selected examples and current model endpoints. The included numeric artifacts provide the reference for the reported historical results.
 
-## Code map
+## Code Map
 
 | Component | Entry point |
 | --- | --- |
-| Data setup | [ASAP and PERSUADE example inputs](scripts/prepare_cvm_inputs.py), [PERSUADE conversion and splits](scripts/prepare_persuade2.py) |
+| Data setup | [ASAP and PERSUADE inputs](scripts/prepare_cvm_inputs.py), [PERSUADE conversion and splits](scripts/prepare_persuade2.py) |
 | Audit and CVM | [ASAP probe](scripts/analysis/ccv_gaming_probe.py), [PERSUADE probe](scripts/analysis/ccv_persuade_probe.py), [CVM calculation](scripts/analysis/ccv_score.py) |
-| Composition | [Cell runner](scripts/analysis/run_h2_cell.py), [auditor](scripts/analysis/h2_auditor.py) |
-| Fine-tuning | [Scalar grading model and objectives](scripts/analysis/cvm_finetune_full.py) |
-| Offline results | [Reproduction command](scripts/reproduce_paper.py), [artifact manifest](reproduction/manifest.json) |
+| Composition | [Cell runner](scripts/analysis/run_h2_cell.py), [adaptive auditor](scripts/analysis/h2_auditor.py) |
+| Fine-tuning | [Scalar grader and contrastive objectives](scripts/analysis/cvm_finetune_full.py) |
+| Offline reproduction | [Reproduction script](scripts/reproduce_paper.py), [artifact manifest](reproduction/manifest.json) |
 
-## Citation and license
+## Citation
 
-Use the paper citation in [CITATION.cff](CITATION.cff). The code is available under the [MIT License](LICENSE). Obtain the original corpora and base model weights from their providers under their respective terms. [Dataset guide](data/README.md) · [Model setup](docs/rerun.md#fine-tune-a-scalar-grader)
+If you use this work or its audit artifacts, please cite our paper. The citation is also available in [CITATION.cff](CITATION.cff).
+
+~~~bibtex
+@inproceedings{wu2027accuracy,
+  title     = {Accuracy Is Not Validity: Construct Validity Auditing for LLM Essay Graders},
+  author    = {Wu, Yaoshuo and Yang, Haiqin and Ming, Zhong},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}
+~~~
+
+## License and Data Terms
+
+Code in this repository is released under the [MIT License](LICENSE). Obtain the original essay corpora and base model weights from their providers under their respective terms. [Dataset guide](data/README.md) · [Model setup](docs/rerun.md#fine-tune-a-scalar-grader)

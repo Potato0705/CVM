@@ -1,6 +1,6 @@
 # Run a new experiment
 
-Use the [offline reproduction command](../README.md#reproduce-the-main-results) to check the paper's reported numbers. Use this guide to score new model outputs or train a new grader. Run the commands from the repository root. The multiline examples use Bash line continuations.
+Use the [offline reproduction command](../README.md#quickstart) to check the paper's reported numbers. Use this guide to score new model outputs or train a new grader. Run the commands from the repository root. The multiline examples use Bash line continuations.
 
 ## Install the environment
 

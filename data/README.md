@@ -1,6 +1,6 @@
 # Obtain the essay datasets
 
-Download the original files for a new audit or training run. The [offline paper check](../README.md#reproduce-the-main-results) uses the numeric artifacts in the repository and requires no dataset download.
+Download the original files for a new audit or training run. The [offline paper check](../README.md#quickstart) uses the numeric artifacts in the repository and requires no dataset download.
 
 ## ASAP
 
