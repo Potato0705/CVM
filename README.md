@@ -8,6 +8,8 @@
 
 Official code and numeric artifacts for **Accuracy Is Not Validity: Construct Validity Auditing for LLM Essay Graders** (AAAI 2027), by **Yaoshuo Wu**, **Haiqin Yang**, and **Zhong Ming**.
 
+**Paper:** [Read the full paper and supplementary material](paper/AAAI27_extended.pdf).
+
 > **TL;DR** High agreement with human scores on clean essays (QWK) can coexist with score inflation from irrelevant text. The **Construct Validity Margin (CVM)** compares score drops from content degradation against inflation from irrelevant edits in units of single-human-rater noise. We audit eight open-weight LLM graders across ASAP and PERSUADE 2.0, test combined edits, and evaluate contrastive fine-tuning alongside its QWK and length-cue trade-offs.
 
 <p align="center">
