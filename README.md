@@ -2,13 +2,14 @@
 
 <p align="left">
   <a href="https://aaai.org/"><img src="https://img.shields.io/badge/AAAI-2027-blue.svg" alt="AAAI 2027"></a>
+  <a href="https://arxiv.org/abs/2612.45094"><img src="https://img.shields.io/badge/arXiv-2612.45094-b31b1b.svg" alt="arXiv:2612.45094"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB.svg" alt="Python 3.9+ for offline reproduction">
 </p>
 
 Official code and numeric artifacts for **Accuracy Is Not Validity: Construct Validity Auditing for LLM Essay Graders** (AAAI 2027), by **Yaoshuo Wu**, **Haiqin Yang**, and **Zhong Ming**.
 
-**Paper:** [Camera-ready paper](paper/AAAI27_camera_ready.pdf) · [Supplementary material](paper/AAAI27_supplement.pdf) · [Full paper and supplementary material](paper/AAAI27_extended.pdf).
+**Paper:** [arXiv:2612.45094](https://arxiv.org/abs/2612.45094) · [Camera-ready paper](paper/AAAI27_camera_ready.pdf) · [Supplementary material](paper/AAAI27_supplement.pdf) · [Full paper and supplementary material](paper/AAAI27_extended.pdf).
 
 > **TL;DR** High agreement with human scores on clean essays (QWK) can coexist with score inflation from irrelevant text. The **Construct Validity Margin (CVM)** compares score drops from content degradation against inflation from irrelevant edits in units of single-human-rater noise. We audit eight open-weight LLM graders across ASAP and PERSUADE 2.0, test combined edits, and evaluate contrastive fine-tuning alongside its QWK and length-cue trade-offs.
 
@@ -69,14 +70,30 @@ New live runs use your selected examples and current model endpoints. The includ
 
 ## Citation
 
-If you use this work or its audit artifacts, please cite our paper. The citation is also available in [CITATION.cff](CITATION.cff).
+If you use this work or its audit artifacts, please cite the version you used.
+
+**AAAI 2027 Main Track** · [CITATION.cff](CITATION.cff)
 
 ~~~bibtex
 @inproceedings{wu2027accuracy,
-  title     = {Accuracy Is Not Validity: Construct Validity Auditing for LLM Essay Graders},
+  title     = {Accuracy Is Not Validity: Construct Validity Auditing for {LLM} Essay Graders},
   author    = {Wu, Yaoshuo and Yang, Haiqin and Ming, Zhong},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
   year      = {2027}
+}
+~~~
+
+**arXiv preprint with Appendices A–F (2026)** · [Export BibTeX](https://arxiv.org/bibtex/2612.45094)
+
+~~~bibtex
+@misc{wu2026accuracyvalidityconstructvalidity,
+  title         = {Accuracy Is Not Validity: Construct Validity Auditing for {LLM} Essay Graders},
+  author        = {Yaoshuo Wu and Haiqin Yang and Zhong Ming},
+  year          = {2026},
+  eprint        = {2612.45094},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2612.45094}
 }
 ~~~
 
